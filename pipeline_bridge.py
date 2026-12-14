@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Scan-to-Print-to-Store Pipeline Bridge for OrbitScan Studio.
 
 Provides an optional FastAPI APIRouter (`/api/pipeline`) connecting OrbitScan Studio

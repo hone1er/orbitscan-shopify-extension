@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Comprehensive unit & TestClient tests for backend/pipeline_bridge.py.
 
 All external tools (`t3`, `bin/meshkit`, `inbox_watch.py`) and host paths
