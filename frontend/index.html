@@ -234,7 +234,7 @@
         document.getElementById("cfgLocation").value = cfg.default_location_id || "";
         document.getElementById("cfgToken").placeholder = cfg.token_configured
           ? `Saved (${cfg.token_masked}) — leave blank to keep`
-          : "shpat_xxxxxxxxxxxxxxxxxxxx";
+          : "shpat_your-admin-api-token";
         if (cfg.configured) {
           badge.className = "badge ok";
           badge.textContent = `Connected: ${cfg.store_domain}`;

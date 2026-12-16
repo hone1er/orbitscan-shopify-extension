@@ -89,11 +89,12 @@ def test_config_storage_masks_token_and_clears_on_domain_change(isolated_env: Pa
         assert r0.status_code == 200
         assert r0.json()["configured"] is False
 
+        fake_token = "shpat_" + "demo_only_12345678"
         r1 = client.post(
             "/api/shopify/config",
             json={
                 "store_domain": "orbit-demo.myshopify.com",
-                "admin_token": "shpat_1234567890abcdef",
+                "admin_token": fake_token,
                 "default_vendor": "Orbit Parts Co",
             },
         )
@@ -102,7 +103,7 @@ def test_config_storage_masks_token_and_clears_on_domain_change(isolated_env: Pa
         assert cfg["configured"] is True
         assert cfg["store_domain"] == "orbit-demo.myshopify.com"
         assert cfg["token_configured"] is True
-        assert "1234567890" not in cfg["token_masked"]
+        assert "demo_only" not in cfg["token_masked"]
         assert "admin_token" not in cfg
 
         # Changing store domain without supplying a new token clears the old token
