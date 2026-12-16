@@ -3,103 +3,446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrbitScan Shopify Print-to-Store Extension</title>
+  <title>OrbitScan Shopify Storefront Publisher</title>
   <style>
-    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#22d3ee; --ok:#34d399; }
+    :root {
+      --bg: #070d1a; --card: #0f172a; --card2: #111c33; --border: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --cyan: #22d3ee; --green: #34d399;
+      --amber: #fbbf24; --red: #f87171; --blue: #3b82f6;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
-    .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 20px; }
-    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 10px; font: inherit; }
-    button { background: var(--accent); color: #082f49; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
-    .job { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; background: #1e293b; color: var(--accent); }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #0f1d38 0%, var(--bg) 60%);
+      color: var(--text); padding: 22px; min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 1rem; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .grid { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: #09101f; border: 1px solid #26354d; color: var(--text);
+      border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    button, .link-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      border-radius: 9px; padding: 8px 13px; font: inherit; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    button:hover, .link-btn:hover { border-color: var(--cyan); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; border-color: transparent; }
+    button.emerald, .link-btn.emerald { background: rgba(16, 185, 129, 0.16); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    button.sm, .link-btn.sm { padding: 5px 10px; font-size: 0.78rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+      background: #1e293b; color: var(--muted); border: 1px solid #334155;
+    }
+    .badge.ok { background: rgba(16, 185, 129, 0.16); color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(251, 191, 36, 0.38); }
+    .badge.err { background: rgba(239, 68, 68, 0.16); color: var(--red); border-color: rgba(248, 113, 113, 0.4); }
+    .badge.cyan { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border-color: rgba(34, 211, 238, 0.35); }
+    .job {
+      background: rgba(9, 16, 31, 0.75); border: 1px solid var(--border);
+      border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .job.synced { border-color: rgba(52, 211, 153, 0.38); }
+    .hint {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.45;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid #1e293b;
+      border-radius: 9px; padding: 9px 11px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--cyan); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <h1>🛍️ OrbitScan Shopify Print-to-Store Extension</h1>
-        <div class="muted">Standalone STL → CAD → 3MF → Store server &amp; OrbitScan Studio plugin (port 8500)</div>
+        <h1>🛍️ OrbitScan Shopify Storefront Publisher</h1>
+        <div class="muted">Intake scanned or CAD parts, attach renders &amp; quotes, and add them directly to your Shopify store.</div>
       </div>
-      <span class="badge" id="statusBadge">Loading…</span>
+      <div class="row">
+        <span class="badge warn" id="storeStatusBadge">Checking Shopify connection…</span>
+        <span class="badge cyan">Extension Endpoint: /manifest.json</span>
+      </div>
     </header>
+
+    <!-- Store Connection Settings -->
+    <section class="card" id="storeConfigCard">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2>1. Connect Your Shopify Store</h2>
+          <div class="muted" style="margin-top:2px;">Saved locally in <code>.shopify_config.json</code> (0600) — token is never returned to the browser.</div>
+        </div>
+        <div class="row">
+          <button type="button" id="btnTestShopify">⚡ Test Connection</button>
+          <button type="button" id="btnSaveShopify" class="primary">Save Store Settings</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="cfgDomain">Shopify Store Domain (*.myshopify.com)</label>
+          <input id="cfgDomain" placeholder="e.g., my-3d-shop.myshopify.com" autocomplete="off" />
+        </div>
+        <div>
+          <label for="cfgToken">Admin API Access Token (<code>shpat_…</code>)</label>
+          <input id="cfgToken" type="password" placeholder="Leave blank to keep saved token" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="cfgVendor">Default Vendor / Brand Name</label>
+          <input id="cfgVendor" placeholder="OrbitScan 3D" />
+        </div>
+        <div>
+          <label for="cfgLocation">Inventory Location ID (optional — auto-detected)</label>
+          <input id="cfgLocation" placeholder="Auto-detect primary Shopify location" />
+        </div>
+      </div>
+      <div class="hint">
+        Need a token? In Shopify Admin go to <b>Settings → Apps and sales channels → Develop apps → Create an app</b>, enable
+        <code>write_products</code>, <code>write_inventory</code>, and <code>read_locations</code>, install the app, and paste the Admin API token above.
+      </div>
+      <div id="cfgMsg" class="muted" aria-live="polite"></div>
+    </section>
+
     <div class="grid">
+      <!-- Intake & Add to Shopify -->
       <section class="card">
-        <h2 style="margin-top:0;font-size:1.05rem;">Submit Part</h2>
-        <form id="submitForm">
-          <label for="partName">Part Name</label>
-          <input id="partName" required placeholder="e.g., Fender Mounting Bracket" />
-          <label for="material">Material</label>
-          <select id="material"><option>PETG</option><option>PETG-CF</option><option>ASA</option><option>PLA</option><option>TPU</option></select>
-          <label for="kickoff">Mode</label>
-          <select id="kickoff"><option value="dry_run">Dry Run (Stage &amp; Validate)</option><option value="instant">Instant Pipeline</option><option value="nas_drop">NAS Inbox Drop</option></select>
-          <label for="scanFile">3D Scan File (.stl / .obj / .3mf)</label>
-          <input id="scanFile" type="file" accept=".stl,.obj,.3mf,.ply,.glb,.zip" />
-          <label for="notes">Notes</label>
-          <textarea id="notes" rows="3" placeholder="Key dimensions, tolerances, or repair notes"></textarea>
-          <button type="submit">Stage / Launch Job</button>
-          <div id="formMsg" class="muted" style="margin-top:8px;"></div>
+        <div>
+          <h2>2. Intake a Part &amp; Add to Shopify</h2>
+          <div class="muted" style="margin-top:2px;">Upload a part directly here or send any scan/CAD job from OrbitScan Studio's <b>Extensions</b> tab.</div>
+        </div>
+        <form id="intakeForm" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label for="partName">Product Title / Part Name *</label>
+            <input id="partName" required placeholder="e.g., Vintage Fender Mounting Bracket" />
+          </div>
+          <div class="grid2">
+            <div>
+              <label for="partPrice">Retail Price (USD)</label>
+              <input id="partPrice" placeholder="e.g., 24.99" value="24.99" />
+            </div>
+            <div>
+              <label for="partSku">SKU (auto-generated if blank)</label>
+              <input id="partSku" placeholder="e.g., OS-FENDER-BRACKET-PETG" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label for="partMaterial">Material</label>
+              <select id="partMaterial">
+                <option>PETG</option><option>PETG-CF</option><option>ASA</option>
+                <option>PLA</option><option>PLA+</option><option>TPU</option><option>Nylon / PA-CF</option>
+              </select>
+            </div>
+            <div>
+              <label for="partStatus">Shopify Status</label>
+              <select id="partStatus">
+                <option value="draft">Draft on Shopify (Review First)</option>
+                <option value="active">Active / Live on Shopify</option>
+                <option value="preview_only">Stage Preview Only (Local)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label for="partQty">Inventory Quantity</label>
+              <input id="partQty" type="number" min="0" step="1" value="5" />
+            </div>
+            <div>
+              <label for="partInvAction">Inventory Action</label>
+              <select id="partInvAction">
+                <option value="set">Set stock to exact quantity</option>
+                <option value="adjust">Add (+Qty) to existing stock</option>
+                <option value="none">Do not track inventory</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label for="partFits">What It Fits / Compatibility</label>
+              <input id="partFits" placeholder="Model, year, or assembly" />
+            </div>
+            <div>
+              <label for="partTags">Shopify Tags (comma-separated)</label>
+              <input id="partTags" value="3d-printed, orbitscan" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label for="meshFile">3D Model File (.stl / .3mf / .step)</label>
+              <input id="meshFile" type="file" accept=".stl,.obj,.3mf,.ply,.glb,.step,.stp" />
+            </div>
+            <div>
+              <label for="photoFiles">Product Photos / Renders (.png / .jpg)</label>
+              <input id="photoFiles" type="file" accept=".png,.jpg,.jpeg,.webp" multiple />
+            </div>
+          </div>
+          <div>
+            <label for="partNotes">Product Description &amp; Fitment Notes</label>
+            <textarea id="partNotes" rows="3" placeholder="Describe finish, mounting hardware, tolerances, or install tips…"></textarea>
+          </div>
+          <button type="submit" id="btnIntakeSubmit" class="primary">🛍️ Intake &amp; Add to Shopify</button>
+          <div id="formMsg" class="muted" aria-live="polite"></div>
         </form>
       </section>
+
+      <!-- Listings & Jobs -->
       <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2 style="margin:0;font-size:1.05rem;">Pipeline Jobs</h2>
-          <button id="refreshBtn" type="button" style="margin:0;padding:6px 10px;font-size:0.8rem;">Refresh</button>
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2>3. Staged Parts &amp; Shopify Listings</h2>
+            <div class="muted" style="margin-top:2px;">Parts sent from OrbitScan Studio appear here automatically.</div>
+          </div>
+          <button id="refreshBtn" type="button" class="sm">↻ Refresh</button>
         </div>
-        <div id="jobsList" style="margin-top:12px;"></div>
+        <div id="jobsList" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
     </div>
   </div>
+
   <script>
-    async function loadJobs() {
-      const cfg = await fetch('/api/pipeline/config').then(r => r.json()).catch(() => null);
-      document.getElementById('statusBadge').textContent = cfg && cfg.workspace_exists ? 'Workspace Ready' : 'Standalone / Dry-Run Mode';
-      const data = await fetch('/jobs').then(r => r.json()).catch(() => ({ jobs: [] }));
-      const el = document.getElementById('jobsList');
-      if (!data.jobs || !data.jobs.length) {
-        el.innerHTML = '<p class="muted">No jobs staged yet.</p>';
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    async function loadConfig() {
+      const badge = document.getElementById("storeStatusBadge");
+      try {
+        const cfg = await fetch("/api/shopify/config").then(r => r.json());
+        document.getElementById("cfgDomain").value = cfg.store_domain || "";
+        document.getElementById("cfgVendor").value = cfg.default_vendor || "OrbitScan 3D";
+        document.getElementById("cfgLocation").value = cfg.default_location_id || "";
+        document.getElementById("cfgToken").placeholder = cfg.token_configured
+          ? `Saved (${cfg.token_masked}) — leave blank to keep`
+          : "shpat_xxxxxxxxxxxxxxxxxxxx";
+        if (cfg.configured) {
+          badge.className = "badge ok";
+          badge.textContent = `Connected: ${cfg.store_domain}`;
+        } else {
+          badge.className = "badge warn";
+          badge.textContent = "Store Not Configured (Preview Mode)";
+        }
+      } catch (err) {
+        badge.className = "badge err";
+        badge.textContent = "Config Load Failed";
+      }
+    }
+
+    document.getElementById("btnSaveShopify").addEventListener("click", async () => {
+      const msg = document.getElementById("cfgMsg");
+      const payload = {
+        store_domain: document.getElementById("cfgDomain").value.trim(),
+        default_vendor: document.getElementById("cfgVendor").value.trim(),
+        default_location_id: document.getElementById("cfgLocation").value.trim(),
+      };
+      const tok = document.getElementById("cfgToken").value.trim();
+      if (tok) payload.admin_token = tok;
+      msg.textContent = "Saving…";
+      const res = await fetch("/api/shopify/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({ detail: res.statusText }));
+      if (!res.ok) {
+        msg.style.color = "var(--red)";
+        msg.textContent = data.detail || "Save failed";
         return;
       }
-      el.innerHTML = data.jobs.map(j => {
-        const div = document.createElement('div');
-        div.className = 'job';
-        div.textContent = '';
-        const h = document.createElement('strong');
-        h.textContent = j.title || j.job_id;
-        const b = document.createElement('span');
-        b.className = 'badge';
-        b.style.marginLeft = '8px';
-        b.textContent = j.status || 'queued';
-        const m = document.createElement('div');
-        m.className = 'muted';
-        m.textContent = `${j.job_id} · ${j.stage || ''}`;
-        div.append(h, b, m);
-        return div.outerHTML;
-      }).join('');
-    }
-    document.getElementById('submitForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData();
-      fd.append('part', document.getElementById('partName').value.trim());
-      fd.append('material', document.getElementById('material').value);
-      fd.append('kickoff_mode', document.getElementById('kickoff').value);
-      fd.append('anything_else', document.getElementById('notes').value.trim());
-      const f = document.getElementById('scanFile').files[0];
-      if (f) fd.append('scan_files', f);
-      const res = await fetch('/api/pipeline/start', { method: 'POST', body: fd });
-      const body = await res.json();
-      document.getElementById('formMsg').textContent = res.ok ? (body.message || 'Staged!') : (body.detail || 'Error');
-      loadJobs();
+      document.getElementById("cfgToken").value = "";
+      msg.style.color = "var(--green)";
+      msg.textContent = "Saved store credentials securely (0600). Click Test Connection to verify.";
+      await loadConfig();
     });
-    document.getElementById('refreshBtn').addEventListener('click', loadJobs);
+
+    document.getElementById("btnTestShopify").addEventListener("click", async () => {
+      const msg = document.getElementById("cfgMsg");
+      const payload = {
+        store_domain: document.getElementById("cfgDomain").value.trim() || undefined,
+        admin_token: document.getElementById("cfgToken").value.trim() || undefined,
+      };
+      msg.style.color = "var(--muted)";
+      msg.textContent = "Testing Shopify Admin API…";
+      const res = await fetch("/api/shopify/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({ detail: res.statusText }));
+      if (!res.ok) {
+        msg.style.color = "var(--red)";
+        msg.textContent = data.detail || "Connection failed";
+        return;
+      }
+      const locInfo = Array.isArray(data.locations) && data.locations.length
+        ? ` · Location: ${data.locations[0].name} (${data.locations[0].id})`
+        : "";
+      if (Array.isArray(data.locations) && data.locations.length && !document.getElementById("cfgLocation").value.trim()) {
+        document.getElementById("cfgLocation").value = data.locations[0].id;
+      }
+      msg.style.color = "var(--green)";
+      msg.textContent = `Connected to "${data.shop_name}" (${data.myshopify_domain} · ${data.currency})${locInfo}`;
+    });
+
+    async function publishJob(jobId, btn) {
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Publishing…";
+      try {
+        const res = await fetch(`/api/shopify/publish/${encodeURIComponent(jobId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const data = await res.json().catch(() => ({ detail: res.statusText }));
+        const msg = document.getElementById("formMsg");
+        if (!res.ok) {
+          msg.style.color = "var(--red)";
+          msg.textContent = data.detail || "Publish failed";
+        } else {
+          msg.style.color = "var(--green)";
+          msg.textContent = data.message || "Published to Shopify!";
+        }
+        await loadJobs();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    async function loadJobs() {
+      const el = document.getElementById("jobsList");
+      const data = await fetch("/jobs").then(r => r.json()).catch(() => ({ jobs: [] }));
+      const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+      if (!jobs.length) {
+        el.innerHTML = '<div class="muted" style="padding:14px 0;">No parts staged yet. Submit one on the left or run Shopify from OrbitScan Studio.</div>';
+        return;
+      }
+      el.innerHTML = "";
+      jobs.forEach(j => {
+        const card = document.createElement("div");
+        card.className = "job" + (j.shopify_synced ? " synced" : "");
+        const badgeCls = j.shopify_synced ? "ok" : (j.status === "failed" ? "err" : "warn");
+        const badgeTxt = j.shopify_synced ? "Synced ✓" : (j.status || "staged");
+        const listing = j.listing || {};
+        const sync = j.shopify_sync || {};
+        const metaParts = [];
+        if (sync.sku || listing.sku) metaParts.push(`SKU: ${sync.sku || listing.sku}`);
+        if (sync.price || listing.price) metaParts.push(`$${sync.price || listing.price}`);
+        if (sync.inventory_qty != null || listing.inventory_qty != null) {
+          metaParts.push(`Qty: ${sync.inventory_qty ?? listing.inventory_qty}`);
+        }
+
+        card.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:0.95rem;">${esc(j.title || j.job_id)}</strong>
+            <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
+          </div>
+          <div class="muted">${esc(j.stage || "")}</div>
+          ${metaParts.length ? `<div style="font-size:0.78rem;color:var(--cyan);font-family:ui-monospace,monospace;">${esc(metaParts.join(" · "))}</div>` : ""}
+          <div class="row" data-actions></div>
+        `;
+        const actions = card.querySelector("[data-actions]");
+        const pubBtn = document.createElement("button");
+        pubBtn.type = "button";
+        pubBtn.className = j.shopify_synced ? "sm" : "sm primary";
+        pubBtn.textContent = j.shopify_synced ? "↻ Sync Update" : "🛍️ Publish to Shopify";
+        pubBtn.addEventListener("click", () => publishJob(j.job_id, pubBtn));
+        actions.appendChild(pubBtn);
+
+        if (j.admin_url && /^https:\/\//i.test(j.admin_url)) {
+          const adm = document.createElement("a");
+          adm.className = "link-btn sm emerald";
+          adm.href = j.admin_url;
+          adm.target = "_blank";
+          adm.rel = "noopener noreferrer";
+          adm.textContent = "Shopify Admin ↗";
+          actions.appendChild(adm);
+        }
+        if (j.storefront_url && /^https:\/\//i.test(j.storefront_url) && j.storefront_url !== j.admin_url) {
+          const sf = document.createElement("a");
+          sf.className = "link-btn sm";
+          sf.href = j.storefront_url;
+          sf.target = "_blank";
+          sf.rel = "noopener noreferrer";
+          sf.textContent = "Storefront ↗";
+          actions.appendChild(sf);
+        }
+        const rec = document.createElement("a");
+        rec.className = "link-btn sm";
+        rec.href = `/jobs/${encodeURIComponent(j.job_id)}/artifacts/SHOPIFY_RECEIPT.txt`;
+        rec.textContent = "Receipt ↓";
+        actions.appendChild(rec);
+
+        el.appendChild(card);
+      });
+    }
+
+    document.getElementById("intakeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnIntakeSubmit");
+      const msg = document.getElementById("formMsg");
+      btn.disabled = true;
+      btn.textContent = "Processing…";
+      try {
+        const fd = new FormData();
+        fd.append("part", document.getElementById("partName").value.trim());
+        fd.append("price", document.getElementById("partPrice").value.trim() || "0.00");
+        fd.append("sku", document.getElementById("partSku").value.trim());
+        fd.append("material", document.getElementById("partMaterial").value);
+        fd.append("shop_listing", document.getElementById("partStatus").value);
+        fd.append("inventory_qty", document.getElementById("partQty").value || "1");
+        fd.append("inventory_action", document.getElementById("partInvAction").value);
+        fd.append("what_it_fits", document.getElementById("partFits").value.trim());
+        fd.append("tags", document.getElementById("partTags").value.trim());
+        fd.append("notes", document.getElementById("partNotes").value.trim());
+        fd.append("publish_now", document.getElementById("partStatus").value === "preview_only" ? "false" : "true");
+
+        const mf = document.getElementById("meshFile").files[0];
+        if (mf) fd.append("mesh_file", mf);
+        for (const pf of document.getElementById("photoFiles").files) {
+          fd.append("photos", pf);
+        }
+
+        const res = await fetch("/api/shopify/intake", { method: "POST", body: fd });
+        const body = await res.json().catch(() => ({ detail: res.statusText }));
+        if (!res.ok) {
+          msg.style.color = "var(--red)";
+          msg.textContent = body.detail || "Intake failed";
+        } else {
+          msg.style.color = "var(--green)";
+          msg.textContent = body.message || "Part processed!";
+          document.getElementById("intakeForm").reset();
+          await loadJobs();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🛍️ Intake & Add to Shopify";
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadJobs);
+    loadConfig();
     loadJobs();
   </script>
 </body>
